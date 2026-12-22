@@ -24,6 +24,13 @@ metadata:
   # Unlisted (lab results after day 0 carry only their date (CDSL-T004); the day-aligned task (abnormal_lab/until_discharge_after_day_1/phenotype_library) is the definition for this dataset): CDSL
   supported_datasets:
     - eICU
+  leakage_exceptions:
+    - rule: L4.censor
+      reason:
+        "Rows whose ICU stay or hospital stay ends, or who die, in hours 24-72 are dropped (the target excludes
+        stay_end), so the cohort is chosen by the 48 hours after the prediction time. This fixed window is the
+        remedy for eICU's leaking stay end (eICU-L001); a label running to the discharge would be predicted by the
+        calendar."
 predicates:
   icu_admission: ???
   icu_discharge: ???
