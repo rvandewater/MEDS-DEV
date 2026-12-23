@@ -30,6 +30,13 @@ metadata:
     - MIMIC-IV
     - INSPECT-OMOP
     - EHRShot-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's inclusion rules are applied at the outcome record and look back from it (no chronic
+        kidney disease recorded before the AKI day, and the other rules' look-backs), into the input window
+        before the discharge. So the label partly depends on history the model also sees; it is still
+        settled only by an outcome record in the label window."
 predicates:
   hospital_discharge: ???
   acute_kidney_injury_without_chronic_kidney_disease: ???

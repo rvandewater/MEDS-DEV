@@ -38,6 +38,15 @@ metadata:
   # Unlisted (no task meets the rule, see README): PICdb
   supported_datasets:
     - INSPECT-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's 365 days of prior observation is read as a record of any kind at least 365 days before
+        the outcome record, which for an outcome in the first year lies in the input window. The cohort's
+        inclusion rules are applied at the outcome record and look back from it (a urinary tract infection
+        record in the 30 days up to it), into the input window before the discharge. So the label partly
+        depends on history the model also sees; it is still settled only by an outcome record in the label
+        window."
 predicates:
   hospital_discharge: ???
   cephalosporin_for_urinary_tract_infection: ???

@@ -35,6 +35,13 @@ metadata:
   supported_datasets:
     - MIMIC-IV
     - INSPECT-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's inclusion rules are applied at the outcome record and look back from it (no hereditary
+        red-cell disorder or other excluded condition at any time before it, up to 7 days after), into the
+        input window before the discharge. So the label partly depends on history the model also sees; it is
+        still settled only by an outcome record in the label window."
 predicates:
   hospital_discharge: ???
   acquired_hemolytic_anemia_no_hereditary_red_cell: ???

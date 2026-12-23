@@ -38,6 +38,13 @@ metadata:
   # Unlisted (no task meets the rule, see README): PICdb
   supported_datasets:
     - INSPECT-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's visit rule (the outcome record must fall in a hospital or emergency stay) is read with
+        ACES `during`, from the latest admission or discharge before the outcome record, which can be the
+        discharging stay itself. So the label partly depends on history the model also sees; it is still
+        settled only by an outcome record in the label window."
 predicates:
   hospital_discharge: ???
   diabetic_ketoacidosis_in_hospital_or_emergency: ???

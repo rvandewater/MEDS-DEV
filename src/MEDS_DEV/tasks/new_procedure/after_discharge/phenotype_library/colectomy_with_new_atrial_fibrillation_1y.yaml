@@ -37,6 +37,13 @@ metadata:
   # Unlisted (no task meets the rule, see README): PICdb
   supported_datasets:
     - MIMIC-IV
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's inclusion rules are applied at the outcome record and look back from it (no atrial
+        fibrillation recorded before it, for 'new' AF), into the input window before the discharge. So the
+        label partly depends on history the model also sees; it is still settled only by an outcome record
+        in the label window."
 predicates:
   hospital_discharge: ???
   colectomy_with_new_atrial_fibrillation: ???

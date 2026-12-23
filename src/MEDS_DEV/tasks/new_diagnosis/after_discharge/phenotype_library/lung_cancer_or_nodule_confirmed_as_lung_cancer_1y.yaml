@@ -41,6 +41,16 @@ metadata:
     - MIMIC-IV
     - NWICU
     - INSPECT-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's first-event limit is applied at the outcome record: it looks for an earlier record of
+        the codes that met the cohort's rules (a lung cancer or nodule record followed by a lung cancer
+        diagnosis within 180 days), on any calendar day before the outcome record's day. Such an earlier
+        record is itself a record of the codes, and any record of the codes before the discharge or in the
+        first day after it already excludes the row, so the look-back, and the rule reads it makes from the
+        records it finds, can only involve records after the first day after the discharge; the reads before
+        the prediction time that the lint reports cannot change a label."
 predicates:
   hospital_discharge: ???
   lung_cancer_or_nodule_confirmed_as_lung_cancer: ???

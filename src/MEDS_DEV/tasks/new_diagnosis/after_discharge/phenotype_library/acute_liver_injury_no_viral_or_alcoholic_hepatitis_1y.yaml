@@ -44,6 +44,13 @@ metadata:
     - MIMIC-IV
     - NWICU
     - INSPECT-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's inclusion rules are applied at the outcome record and look back from it (no viral or
+        alcoholic hepatitis within 3 days of it), into the input window before the discharge. So the label
+        partly depends on history the model also sees; it is still settled only by an outcome record in the
+        label window."
 predicates:
   hospital_discharge: ???
   acute_liver_injury_no_viral_or_alcoholic_hepatitis: ???

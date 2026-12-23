@@ -40,6 +40,14 @@ metadata:
     - MIMIC-IV
     - INSPECT-OMOP
     - EHRShot-OMOP
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's 365 days of prior observation is read as a record of any kind at least 365 days before
+        the outcome record, which for an outcome in the first year lies in the input window. The cohort's
+        inclusion rules are applied at the outcome record and look back from it (a liver disease recorded
+        before it), into the input window before the discharge. So the label partly depends on history the
+        model also sees; it is still settled only by an outcome record in the label window."
 predicates:
   hospital_discharge: ???
   hepatic_failure_or_encephalopathy_in_liver_disease: ???

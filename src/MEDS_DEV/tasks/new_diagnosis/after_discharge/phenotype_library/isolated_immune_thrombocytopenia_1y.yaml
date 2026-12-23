@@ -37,6 +37,13 @@ metadata:
   # Unlisted (no task meets the rule, see README): PICdb
   supported_datasets:
     - MIMIC-IV
+  leakage_exceptions:
+    - rule: L3
+      reason:
+        "The cohort's inclusion rules are applied at the outcome record and look back from it (no excluding
+        condition in the 365 days before it), into the input window before the discharge. So the label
+        partly depends on history the model also sees; it is still settled only by an outcome record in the
+        label window."
 predicates:
   hospital_discharge: ???
   isolated_immune_thrombocytopenia: ???
