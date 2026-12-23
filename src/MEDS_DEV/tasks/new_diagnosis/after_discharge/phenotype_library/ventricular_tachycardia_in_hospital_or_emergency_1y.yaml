@@ -43,9 +43,10 @@ metadata:
     - rule: L3
       reason:
         "The cohort's visit rule (the outcome record must fall in a hospital or emergency stay) is read with
-        ACES `during`, from the latest admission or discharge before the outcome record, which can be the
-        discharging stay itself. So the label partly depends on history the model also sees; it is still
-        settled only by an outcome record in the label window."
+        ACES `during` from the admissions and discharges up to the outcome record's day (on a day with as many
+        admissions as discharges the state before it is kept), which can include the discharging stay itself. So
+        the label partly depends on history the model also sees; it is still settled only by an outcome record
+        in the label window."
 predicates:
   hospital_discharge: ???
   ventricular_tachycardia_in_hospital_or_emergency: ???
