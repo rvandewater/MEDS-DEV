@@ -4,5 +4,6 @@ collection_days: 12092
 collection_period: 1990 to 2023-02-08 (the source database)
 collection_source: https://arxiv.org/pdf/2307.02028
 death_after_discharge_days: null
-death_source: 'unknown: STARR-OMOP takes deaths from the hospital''s Epic record (README.md, ''Records
-  after death''); how completely deaths after discharge reach it is not documented'
+death_source:
+  "unknown: STARR-OMOP takes deaths from the hospital's Epic record (README.md, 'Records
+  after death'); how completely deaths after discharge reach it is not documented"

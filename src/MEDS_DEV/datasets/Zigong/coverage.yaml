@@ -4,5 +4,6 @@ collection_days: 731
 collection_period: January 2019 to December 2020
 collection_source: https://physionet.org/content/icu-infection-zigong-fourth/1.1/
 death_after_discharge_days: null
-death_source: 'unknown: deaths at follow-up after discharge are recorded (README.md, ''Death''); how long
-  the follow-up lasted is not documented'
+death_source:
+  "unknown: deaths at follow-up after discharge are recorded (README.md, 'Death'); how long
+  the follow-up lasted is not documented"

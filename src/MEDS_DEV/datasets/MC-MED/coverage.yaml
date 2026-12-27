@@ -4,4 +4,4 @@ collection_days: 730
 collection_period: September 2020 to September 2022
 collection_source: https://physionet.org/content/mc-med/1.0.1/
 death_after_discharge_days: 0
-death_source: 'README.md, ''Birth and death'': MEDS_DEATH marks in-hospital deaths only'
+death_source: "README.md, 'Birth and death': MEDS_DEATH marks in-hospital deaths only"

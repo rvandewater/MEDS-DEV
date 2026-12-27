@@ -51,3 +51,35 @@ metadata:
 
 Tasks that use the ACES `within`/`during` predicates need the ACES extension to be checked; with es-aces 0.8.2
 they are reported as `L0`. `tests/test_task_leakage.py` fails on any undeclared error-level finding.
+
+### Coverage rules
+
+ACES labels a record that ends before the label window does as negative. A dataset that collected two years of
+data therefore cannot show a five-year outcome, and a dataset that records deaths in hospital only cannot show
+a death after discharge: the task extracts, the counts look fine, and the negatives are wrong. With
+`--coverage` the lint also checks every task and dataset pair against the dataset's `coverage.yaml` (see
+[the datasets README](../datasets/README.md#coverage)):
+
+| Rule | Severity | Finding                                                                                                                                                                                                                                                                          |
+| ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1   | warning  | The label is read until a fixed time after the prediction time that is longer than the whole period over which the dataset collected data, so no record can cover the label window.                                                                                              |
+| C2   | warning  | The label reads death until a fixed time after the prediction time, and that time, counted from the hospital discharge, is longer than the dataset follows deaths after discharge. A prediction time that is not a hospital discharge is taken to lie at most 90 days before it. |
+
+```console
+$ meds-dev-lint-tasks readmission/hospital_or_death/30d --coverage
+readmission/hospital_or_death/30d: C2 warning [ALOTT, MC-MED, NWICU, PICdb, BRATECA]: label `outcome` (window
+`target`) reads death (`death`) until +30d after the prediction time (a hospital discharge), but the dataset
+records deaths in hospital only: a later death is missing and counts as negative
+```
+
+Both rules read the task file and `coverage.yaml` only, never data. They are warnings and never change the exit
+status, whatever `--fail-on` says: the usual answer to one is to remove the dataset from `supported_datasets`,
+or to correct `coverage.yaml`. A label that is read until an event or the end of the record (in-hospital
+mortality, say) has no fixed horizon and is exempt. A value that `coverage.yaml` gives as unknown switches its
+rule off for that dataset, and a dataset without the file is named at the end of the run and not checked.
+`--coverage-dir` reads the files from another folder of datasets. A task can declare `C1` or `C2` in
+`leakage_exceptions` like any other rule; the declaration then holds for every dataset of the task.
+
+Left out: the follow-up of each patient, which is shorter than the collection period and needs the data (a
+window shorter than the collection period can still outlast most records); outcomes other than death that a
+dataset records only in part; and any change to `supported_datasets`.

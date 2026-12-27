@@ -4,5 +4,6 @@ collection_days: 730
 collection_period: 2014 and 2015
 collection_source: https://physionet.org/content/eicu-crd/2.0/
 death_after_discharge_days: 0
-death_source: 'https://eicu.mit.edu/eicutables/patient/: a death is recorded only as the unit or hospital
-  discharge status; there is no date of death'
+death_source:
+  "https://eicu.mit.edu/eicutables/patient/: a death is recorded only as the unit or hospital
+  discharge status; there is no date of death"

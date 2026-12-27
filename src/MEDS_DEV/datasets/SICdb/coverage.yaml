@@ -4,5 +4,6 @@ collection_days: 3287
 collection_period: 2013 to 2021
 collection_source: https://physionet.org/content/sicdb/1.0.8/
 death_after_discharge_days: 365
-death_source: 'README.md, ''Birth and death'': a death is recorded only within a year of the admission,
-  so at most 365 days after the discharge'
+death_source:
+  "README.md, 'Birth and death': a death is recorded only within a year of the admission,
+  so at most 365 days after the discharge"

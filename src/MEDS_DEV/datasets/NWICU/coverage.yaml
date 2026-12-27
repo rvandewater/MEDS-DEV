@@ -1,9 +1,11 @@
 # What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
 # Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
 collection_days: 731
-collection_period: 2020 and 2021 (years of the included ICU stays; the page also says data from 2020 to
+collection_period:
+  2020 and 2021 (years of the included ICU stays; the page also says data from 2020 to
   2022)
 collection_source: https://physionet.org/content/nwicu-northwestern-icu/0.1.0/
 death_after_discharge_days: 0
-death_source: 'https://physionet.org/content/nwicu-northwestern-icu/0.1.0/, ''Out-of-hospital mortality'':
-  deaths outside an admission to a hospital of the health system are not collected'
+death_source:
+  "https://physionet.org/content/nwicu-northwestern-icu/0.1.0/, 'Out-of-hospital mortality':
+  deaths outside an admission to a hospital of the health system are not collected"
