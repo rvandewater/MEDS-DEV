@@ -10,6 +10,14 @@ To contribute a new dataset:
 4. Specify the dataset information (including supported and custom tasks) in the template README.md file in the dataset's folder.
 5. Create a pull request with your changes
 
+## Notes
+
+If you have a version of a task configuration file that is more specialized to a dataset than can be achieved
+with overwriting the predicates alone, then:
+
+1. Make a GitHub issue explaining why the existing file is not used
+2. Add a file here `../tasks/$DATASET_NAME/$TASK_NAME.yaml` with that configuration.
+
 ## Coverage
 
 A dataset folder can hold a `coverage.yaml` that says what the dataset can show at all: how long it collected
@@ -35,11 +43,3 @@ death_source: 'https://physionet.org/content/mimiciv/3.1/: dates of death more t
     dataset's README here. A value without a source is `null`, and its source says `unknown` (with what is known,
     if anything). Do not guess: `null` switches the rule off for the dataset, a wrong number hides or invents
     findings.
-
-## Notes
-
-If you have a version of a task configuration file that is more specialized to a dataset than can be achieved
-with overwriting the predicates alone, then:
-
-1. Make a GitHub issue explaining why the existing file is not used
-2. Add a file here `../tasks/$DATASET_NAME/$TASK_NAME.yaml` with that configuration.
