@@ -242,6 +242,37 @@ def test_c2_prediction_time_placed_at_a_later_discharge(tmp_path):
     assert rules(found(tmp_path, cov, index="trigger -> hospital_discharge", **task)) == ["C2"]
     assert found(tmp_path, cov, index="trigger -> icu_discharge", **task) == []
     assert found(tmp_path, cov, index="trigger", **task) == []
+    # Triggered by a discharge but predicted at the next admission: inside a stay again.
+    task = {"label": "death", "trigger": "hospital_discharge", "index": "trigger -> hospital_admission"}
+    assert found(tmp_path, cov, end="start + 30d", **task) == []
+    assert rules(found(tmp_path, cov, end="start + 91d", **task)) == ["C2"]
+
+
+def test_c2_prediction_time_before_the_discharge_is_inside_the_stay():
+    """Predicted a day before the discharge that triggers the task: the stay allowance applies."""
+    from aces.config import EventConfig, PlainPredicateConfig, TaskExtractorConfig, WindowConfig
+
+    from MEDS_DEV.tasks.coverage import lint_coverage, since_hospital_discharge
+    from MEDS_DEV.tasks.timing import task_timing
+
+    def cfg(end: str) -> TaskExtractorConfig:
+        return TaskExtractorConfig(
+            predicates={
+                "hospital_discharge": PlainPredicateConfig("HOSPITAL_DISCHARGE"),
+                "death": PlainPredicateConfig("MEDS_DEATH"),
+            },
+            trigger=EventConfig("hospital_discharge"),
+            windows={
+                "input": WindowConfig("end - 24h", "trigger", True, True, index_timestamp="start"),
+                "target": WindowConfig("input.start", end, False, True, label="death"),
+            },
+        )
+
+    timing = task_timing(cfg("start + 30d"))
+    assert str(timing.offset("input.start", "trigger")) == "[-1d, -1d]"
+    assert since_hospital_discharge(cfg("start + 30d"), timing) is None
+    assert lint_coverage(cfg("start + 30d"), coverage(death=0)) == []
+    assert rules(lint_coverage(cfg("start + 91d"), coverage(death=0))) == ["C2"]
 
 
 def test_both_rules_can_fire_for_one_pair(tmp_path):

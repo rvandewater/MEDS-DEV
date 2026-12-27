@@ -202,7 +202,8 @@ def since_hospital_discharge(cfg: TaskExtractorConfig, t: TaskTiming) -> float |
     """Seconds from the hospital discharge that places the prediction time to the prediction time.
 
     ``None`` if the prediction time is not placed at, or a fixed time after, a hospital discharge: the trigger
-    or a window bound set by a discharge event, followed by fixed offsets only.
+    or a window bound set by a discharge event, followed by fixed offsets only (a bound set by another event
+    lies an unknown time later, so it is not at the discharge).
 
     Examples:
         >>> from aces.config import EventConfig, TaskExtractorConfig, WindowConfig
@@ -234,8 +235,6 @@ def since_hospital_discharge(cfg: TaskExtractorConfig, t: TaskTiming) -> float |
     for point, step in t.path(index):
         if step.kind == "event" and _is_hospital_discharge(step.predicate):
             anchor = point
-        elif step.kind != "offset":
-            anchor = None
     if anchor is None:
         return None
     since = t.offset(index, anchor)
