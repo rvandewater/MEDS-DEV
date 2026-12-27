@@ -1,0 +1,7 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 416
+collection_period: 2019-12-26 to 2021-02-13
+collection_source: https://physionet.org/content/covid-data-shared-learning/1.0.0/
+death_after_discharge_days: 0
+death_source: 'README.md, ''Deaths'': deaths after discharge are not recorded'

@@ -109,11 +109,13 @@ for path in dataset_files.rglob("*/dataset.yaml"):
     spec = OmegaConf.to_object(OmegaConf.load(path))
     requirements_path = path.parent / "requirements.txt"
     predicates_path = path.parent / "predicates.yaml"
+    coverage_path = path.parent / "coverage.yaml"
     DATASETS[dataset_name] = {
         "metadata": DatasetMetadata(**spec["metadata"]),
         "commands": spec.get("commands", None),
         "predicates": predicates_path if predicates_path.exists() else None,
         "requirements": requirements_path if requirements_path.exists() else None,
+        "coverage": coverage_path if coverage_path.exists() else None,
     }
 
 DEMO_SUFFIX = "-demo"

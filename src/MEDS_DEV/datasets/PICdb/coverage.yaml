@@ -1,0 +1,9 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 3287
+collection_period: 2010 to 2018
+collection_source: https://physionet.org/content/picdb/1.1.0/
+death_after_discharge_days: 0
+death_source: 'https://github.com/Medical-Event-Data-Standard/MEDS-DEV/pull/724: no death later than a
+  day after the last discharge in the full MEDS build (README.md, ''Supported Tasks'': nearly every death
+  coincides with the last ICU discharge)'

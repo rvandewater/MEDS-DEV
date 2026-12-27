@@ -1,0 +1,7 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 275
+collection_period: nine months of 2020 and 2021
+collection_source: https://physionet.org/content/brateca/1.0/
+death_after_discharge_days: 0
+death_source: README.md, 'Deaths are in hospital only'

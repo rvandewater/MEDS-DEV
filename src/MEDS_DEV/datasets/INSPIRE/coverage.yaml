@@ -1,0 +1,8 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 3653
+collection_period: January 2011 to December 2020
+collection_source: https://physionet.org/content/inspire/1.4.2/
+death_after_discharge_days: null
+death_source: 'unknown: release 1.3 added an all-cause mortality column (https://physionet.org/content/inspire/1.4.2/,
+  release notes), so deaths after discharge are recorded; the page states no end of the follow-up'

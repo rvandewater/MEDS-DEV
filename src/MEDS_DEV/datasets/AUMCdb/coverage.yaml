@@ -1,0 +1,8 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 5114
+collection_period: 2003 to 2016
+collection_source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8132908
+death_after_discharge_days: null
+death_source: 'unknown: the paper counts deaths within a year after discharge (Table 1 of https://pmc.ncbi.nlm.nih.gov/articles/PMC8132908),
+  but states neither their source nor the end of the follow-up'

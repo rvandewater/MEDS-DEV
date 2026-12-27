@@ -43,6 +43,10 @@ finding is reported at ``info``::
 
 Birth (``MEDS_BIRTH``), static (patient demographic) and ``_RECORD_START`` reads are known at the prediction
 time; L3 and L4 ignore them.
+
+With ``--coverage`` the lint also applies the coverage rules ``C1`` and ``C2`` of
+:mod:`MEDS_DEV.tasks.coverage`: whether each supported dataset can show the outcome at all, from its
+``coverage.yaml``. They are warnings and never change the exit status.
 """
 
 from __future__ import annotations
@@ -64,7 +68,7 @@ import yaml
 from aces.config import PlainPredicateConfig, TaskExtractorConfig
 from aces.types import ANY_EVENT_COLUMN, END_OF_RECORD_KEY, START_OF_RECORD_KEY
 
-from . import LEAKAGE_RULE_FAMILIES, LEAKAGE_RULE_IDS
+from . import COVERAGE_RULE_IDS, LEAKAGE_RULE_FAMILIES, LEAKAGE_RULE_IDS
 from .timing import (
     INF,
     PLAIN,
@@ -78,8 +82,9 @@ from .timing import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
+    from .coverage import Coverage
     from .timing import TaskTiming
 
 try:  # Python 3.11+
@@ -111,8 +116,11 @@ RULES = {
     "L4.constraint": Rule("L4.constraint", WARNING, "Cohort constraint reading the future"),
     "L5": Rule("L5", ERROR, "Trivial label"),
     "L6": Rule("L6", ERROR, "Prediction time"),
+    # Coverage rules (MEDS_DEV.tasks.coverage): applied with --coverage, never part of the exit status.
+    "C1": Rule("C1", WARNING, "Label window longer than the dataset collected data"),
+    "C2": Rule("C2", WARNING, "Death read beyond the dataset's death follow-up after discharge"),
 }
-assert tuple(RULES) == LEAKAGE_RULE_IDS
+assert tuple(RULES) == LEAKAGE_RULE_IDS + COVERAGE_RULE_IDS
 assert all(any(r.startswith(f"{fam}.") for r in RULES) for fam in LEAKAGE_RULE_FAMILIES)
 
 
@@ -650,8 +658,12 @@ class TaskReport:
     datasets: list[str]
     findings: list[Finding]
 
-    def worst(self, include_declared: bool = False) -> str | None:
-        sev = [f.severity for f in self.findings if include_declared or not f.declared]
+    def worst(self, include_declared: bool = False, include_coverage: bool = True) -> str | None:
+        sev = [
+            f.severity
+            for f in self.findings
+            if (include_declared or not f.declared) and (include_coverage or f.rule not in COVERAGE_RULE_IDS)
+        ]
         return max(sev, key=SEVERITY_ORDER.get) if sev else None
 
     def as_dict(self) -> dict[str, Any]:
@@ -696,6 +708,7 @@ def lint_task(
     task_fp: Path,
     datasets_dir: Path | None,
     use_datasets: bool = True,
+    coverage: Mapping[str, Coverage] | None = None,
 ) -> TaskReport:
     """Lints one task file, once per supported dataset (or with placeholder codes if it has none).
 
@@ -704,6 +717,8 @@ def lint_task(
         task_fp: The task's ACES configuration file.
         datasets_dir: The directory of dataset folders, each with a ``predicates.yaml``.
         use_datasets: If false, lint with placeholder codes only (faster; skips dataset definitions).
+        coverage: If given, each dataset's :class:`~MEDS_DEV.tasks.coverage.Coverage` by name: the coverage
+            rules (C1, C2) are applied for every supported dataset in it.
 
     Returns:
         A :class:`TaskReport`, its findings merged over datasets, with the task's declared exceptions applied.
@@ -724,6 +739,10 @@ def lint_task(
                 cfg = TaskExtractorConfig.load(task_fp, predicates_fp)
                 timing = task_timing(cfg)
                 found = lint_config(cfg) + lint_trivial_label(cfg, timing)
+                if coverage and ds in coverage:
+                    from .coverage import lint_coverage
+
+                    found += lint_coverage(cfg, coverage[ds], timing)
             except Exception as e:  # every failure to load or analyse is a finding
                 found = [Finding("L0", ERROR, _load_failure(e, task_fp, predicates_fp))]
             per_dataset.append((ds, found))
@@ -761,7 +780,7 @@ def discover_tasks(tasks_dir: Path) -> dict[str, Path]:
     return out
 
 
-def _lint_one(args: tuple[str, Path, Path | None, bool]) -> TaskReport:
+def _lint_one(args: tuple[str, Path, Path | None, bool, Mapping[str, Coverage] | None]) -> TaskReport:
     import logging
 
     logging.disable(logging.WARNING)
@@ -769,9 +788,13 @@ def _lint_one(args: tuple[str, Path, Path | None, bool]) -> TaskReport:
 
 
 def lint_tasks(
-    tasks: dict[str, Path], datasets_dir: Path | None, use_datasets: bool = True, jobs: int = 1
+    tasks: dict[str, Path],
+    datasets_dir: Path | None,
+    use_datasets: bool = True,
+    jobs: int = 1,
+    coverage: Mapping[str, Coverage] | None = None,
 ) -> list[TaskReport]:
-    args = [(name, fp, datasets_dir, use_datasets) for name, fp in tasks.items()]
+    args = [(name, fp, datasets_dir, use_datasets, coverage) for name, fp in tasks.items()]
     if jobs <= 1:
         return [_lint_one(a) for a in args]
     # Spawn, not fork: polars (and pytest plugins) start threads, and forking a multi-threaded process can
@@ -803,6 +826,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--no-datasets", action="store_true", help="Lint with placeholder codes, not dataset predicates."
     )
+    parser.add_argument(
+        "--coverage",
+        action="store_true",
+        help="Also apply the coverage rules C1 and C2 (can the dataset show the outcome?), from each "
+        "dataset's coverage.yaml. They are warnings and never change the exit status.",
+    )
+    parser.add_argument(
+        "--coverage-dir",
+        type=Path,
+        help="Directory of dataset folders to read coverage.yaml from (default: the datasets directory).",
+    )
     parser.add_argument("--json", type=Path, help="Write every task's findings to this JSON file.")
     parser.add_argument("--jobs", type=int, default=1, help="Parallel worker processes.")
     parser.add_argument(
@@ -825,17 +859,36 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error(f"unknown tasks: {', '.join(missing)}")
         tasks = {k: tasks[k] for k in args.tasks}
 
-    reports = lint_tasks(tasks, datasets_dir, use_datasets=not args.no_datasets, jobs=args.jobs)
+    coverage = None
+    if args.coverage or args.coverage_dir:
+        from .coverage import load_coverage_dir
+
+        try:
+            coverage = load_coverage_dir(args.coverage_dir or datasets_dir)
+        except ValueError as e:
+            parser.error(str(e))
+
+    reports = lint_tasks(
+        tasks, datasets_dir, use_datasets=not args.no_datasets, jobs=args.jobs, coverage=coverage
+    )
 
     show = SEVERITY_ORDER[args.show]
     for r in reports:
         for f in r.findings:
             if SEVERITY_ORDER[f.severity] >= show:
-                ds = f" [{', '.join(f.datasets)}]" if f.datasets and f.datasets != r.datasets else ""
+                # A coverage finding is about one dataset, so it always names it.
+                partial = f.datasets != r.datasets or f.rule in COVERAGE_RULE_IDS
+                ds = f" [{', '.join(f.datasets)}]" if f.datasets and partial else ""
                 print(f"{r.task}: {f.rule} {f.severity}{ds}: {f.message}")
     print(f"\n{len(reports)} tasks linted. Tasks with findings per rule:")
     for rule, by in summarize(reports).items():
         print(f"  {rule} {RULES[rule].title}: " + ", ".join(f"{n} {sev}" for sev, n in sorted(by.items())))
+    if coverage is not None and not args.no_datasets:
+        unchecked = sorted(
+            {ds for r in reports for ds in r.datasets if (datasets_dir / ds).is_dir()} - set(coverage)
+        )
+        if unchecked:
+            print(f"No coverage.yaml (not checked): {', '.join(unchecked)}")
 
     if args.json:
         args.json.write_text(
@@ -852,7 +905,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.fail_on == "never":
         return 0
     threshold = SEVERITY_ORDER[args.fail_on]
-    failing = [r for r in reports if (w := r.worst()) and SEVERITY_ORDER[w] >= threshold]
+    # Coverage findings are documentation facts about a dataset: they are reported, but never fail the run.
+    failing = [
+        r for r in reports if (w := r.worst(include_coverage=False)) and SEVERITY_ORDER[w] >= threshold
+    ]
     return 1 if failing else 0
 
 

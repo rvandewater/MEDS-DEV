@@ -21,6 +21,8 @@ LEAKAGE_RULE_IDS = (
     "L6",
 )
 LEAKAGE_RULE_FAMILIES = ("L4",)
+#: The rule ids of the coverage rules of the same lint (``MEDS_DEV.tasks.coverage``): what a dataset can show.
+COVERAGE_RULE_IDS = ("C1", "C2")
 
 
 @dataclasses.dataclass
@@ -32,7 +34,8 @@ class TaskMetadata(Metadata):
         leakage_exceptions: Findings of the leakage lint (``meds-dev-lint-tasks``) that the task makes on
             purpose, e.g. a cohort chosen by a later event: a list of ``{rule: <id>, reason: <text>}``, where
             ``<id>`` is a rule (``L4.censor``) or a family of rules (``L4``, all of its sub-kinds). The lint
-            reports a declared finding as ``info``.
+            reports a declared finding as ``info``. A coverage rule (``C1``, ``C2``) can be declared too; the
+            declaration then holds for every dataset of the task.
 
     Examples:
         >>> TaskMetadata(description="foo", contacts=[{"name": "bar"}]) # doctest: +NORMALIZE_WHITESPACE
@@ -78,7 +81,7 @@ class TaskMetadata(Metadata):
         Traceback (most recent call last):
             ...
         ValueError: leakage_exceptions[0] must be {rule: one of L0, L1, L2, L3, L4.gap, L4.censor, L4.trigger,
-        L4.constraint, L5, L6, L4, reason: non-empty text}. Got {'rule': 'L9'}
+        L4.constraint, L5, L6, L4, C1, C2, reason: non-empty text}. Got {'rule': 'L9'}
     """
 
     supported_datasets: list[str] | None = None
@@ -90,12 +93,12 @@ class TaskMetadata(Metadata):
         for i, exc in enumerate(self.leakage_exceptions or []):
             if not (
                 hasattr(exc, "get")
-                and exc.get("rule") in LEAKAGE_RULE_IDS + LEAKAGE_RULE_FAMILIES
+                and exc.get("rule") in LEAKAGE_RULE_IDS + LEAKAGE_RULE_FAMILIES + COVERAGE_RULE_IDS
                 and isinstance(exc.get("reason"), str)
                 and exc.get("reason").strip()
                 and set(exc.keys()) <= {"rule", "reason"}
             ):
-                ids = ", ".join(LEAKAGE_RULE_IDS + LEAKAGE_RULE_FAMILIES)
+                ids = ", ".join(LEAKAGE_RULE_IDS + LEAKAGE_RULE_FAMILIES + COVERAGE_RULE_IDS)
                 raise ValueError(
                     f"leakage_exceptions[{i}] must be {{rule: one of {ids}, reason: non-empty text}}. "
                     f"Got {exc}"
@@ -131,4 +134,11 @@ for path in task_files.glob("**/*.yaml"):
         "metadata": metadata,
     }
 
-__all__ = ["ACES_CFG_YAML", "CFG_YAML", "LEAKAGE_RULE_FAMILIES", "LEAKAGE_RULE_IDS", "TASKS"]
+__all__ = [
+    "ACES_CFG_YAML",
+    "CFG_YAML",
+    "COVERAGE_RULE_IDS",
+    "LEAKAGE_RULE_FAMILIES",
+    "LEAKAGE_RULE_IDS",
+    "TASKS",
+]

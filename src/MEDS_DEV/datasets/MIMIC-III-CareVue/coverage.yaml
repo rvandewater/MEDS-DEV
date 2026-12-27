@@ -1,0 +1,8 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 2922
+collection_period: 2001 to 2008
+collection_source: https://physionet.org/content/mimic3-carevue/1.4/
+death_after_discharge_days: .inf
+death_source: 'https://physionet.org/content/mimiciii/1.4/: out-of-hospital mortality dates come from
+  the Social Security Administration Death Master File; no limit is stated'

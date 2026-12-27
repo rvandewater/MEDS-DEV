@@ -1,0 +1,8 @@
+# What this dataset can show, for the coverage rules (C1, C2) of `meds-dev-lint-tasks --coverage`.
+# Keys and meaning: src/MEDS_DEV/datasets/README.md, "Coverage". A value without a source is null.
+collection_days: 3287
+collection_period: 2013 to 2021
+collection_source: https://physionet.org/content/sicdb/1.0.8/
+death_after_discharge_days: 365
+death_source: 'README.md, ''Birth and death'': a death is recorded only within a year of the admission,
+  so at most 365 days after the discharge'
