@@ -5,7 +5,9 @@ collection_period:
   2020 and 2021 (years of the included ICU stays; the page also says data from 2020 to
   2022)
 collection_source: https://physionet.org/content/nwicu-northwestern-icu/0.1.0/
-death_after_discharge_days: 0
+death_after_discharge_days: null
 death_source:
-  "https://physionet.org/content/nwicu-northwestern-icu/0.1.0/, 'Out-of-hospital mortality':
-  deaths outside an admission to a hospital of the health system are not collected"
+  "unknown: https://physionet.org/content/nwicu-northwestern-icu/0.1.0/ ('Out-of-hospital mortality')
+  says that deaths outside an admission to a hospital of the health system are not collected, but
+  the MEDS build does hold deaths dated after the patient's last discharge (see MEDS-DEV#724), so
+  the follow-up is not zero and its length is not documented"
